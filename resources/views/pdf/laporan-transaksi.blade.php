@@ -128,6 +128,12 @@
                 @if ($status)
                     <div class="muted">Status: {{ ucfirst($status) }}</div>
                 @endif
+                @if ($staffFilter)
+                    <div class="muted">Staf: {{ $staffFilter }}</div>
+                @endif
+                @if ($searchFilter)
+                    <div class="muted">Pencarian: {{ $searchFilter }}</div>
+                @endif
             </td>
             <td class="meta" style="width: 170px;">
                 <p><strong>Nomor dokumen</strong></p>
@@ -140,14 +146,15 @@
         <thead>
             <tr>
                 <th style="width: 4%;">No</th>
-                <th style="width: 16%;">Kode Transaksi</th>
-                <th style="width: 19%;">Pelanggan</th>
-                <th style="width: 11%;">Tgl Sewa</th>
-                <th style="width: 11%;">Tgl Kembali</th>
-                <th style="width: 13%;">Total</th>
-                <th style="width: 10%;">DP</th>
-                <th style="width: 10%;">Denda</th>
-                <th style="width: 6%;">Status</th>
+                <th style="width: 13%;">Kode Transaksi</th>
+                <th style="width: 15%;">Pelanggan</th>
+                <th style="width: 13%;">Staf</th>
+                <th style="width: 9%;">Tgl Sewa</th>
+                <th style="width: 9%;">Tgl Kembali</th>
+                <th style="width: 12%;">Total</th>
+                <th style="width: 8%;">DP</th>
+                <th style="width: 8%;">Denda</th>
+                <th style="width: 9%;">Status</th>
             </tr>
         </thead>
         <tbody>
@@ -156,6 +163,7 @@
                     <td>{{ $index + 1 }}</td>
                     <td>{{ $transaksi['kode_transaksi'] }}</td>
                     <td>{{ $transaksi['pelanggan'] }}</td>
+                    <td>{{ $transaksi['staf'] }}</td>
                     <td>{{ $transaksi['tgl_sewa'] }}</td>
                     <td>{{ $transaksi['tgl_kembali'] }}</td>
                     <td class="numeric">Rp {{ number_format($transaksi['total_harga'], 0, ',', '.') }}</td>
@@ -165,7 +173,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="9" class="empty">Tidak ada transaksi pada rentang tanggal ini.</td>
+                    <td colspan="10" class="empty">Tidak ada transaksi pada rentang tanggal ini.</td>
                 </tr>
             @endforelse
         </tbody>

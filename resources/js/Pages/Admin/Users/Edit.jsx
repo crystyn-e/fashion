@@ -6,6 +6,7 @@ export default function UsersEdit({ user }) {
     const { data, setData, put, processing, errors } = useForm({
         username: user.username,
         email: user.email,
+        role: user.role,
         nama_lengkap: user.nama_lengkap,
         no_telepon: user.no_telepon || "",
         alamat: user.alamat || "",
@@ -17,19 +18,19 @@ export default function UsersEdit({ user }) {
     };
 
     return (
-        <AdminLayout title="Edit Staf">
+        <AdminLayout title="Edit Akun">
             <div className="py-6">
                 <Link
                     href="/admin/users"
                     className="inline-flex items-center text-sm text-gray-600 hover:text-[#C5A059] mb-6"
                 >
                     <ArrowLeftIcon className="w-4 h-4 mr-1" />
-                    Kembali ke Daftar Staf
+                    Kembali ke Daftar Pengguna
                 </Link>
 
                 <div className="bg-white shadow-lg rounded-xl border border-gray-200 p-6 max-w-2xl">
                     <h2 className="text-xl font-bold text-gray-900 mb-6">
-                        Edit Data Staf
+                        Edit Data Akun
                     </h2>
 
                     <form onSubmit={submit} className="space-y-6">
@@ -94,6 +95,25 @@ export default function UsersEdit({ user }) {
                             )}
                         </div>
 
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                Peran <span className="text-red-500">*</span>
+                            </label>
+                            <select
+                                value={data.role}
+                                onChange={(e) => setData("role", e.target.value)}
+                                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C5A059] focus:border-transparent"
+                            >
+                                <option value="staf">Staf</option>
+                                <option value="owner">Owner</option>
+                            </select>
+                            {errors.role && (
+                                <p className="mt-1 text-sm text-red-600">
+                                    {errors.role}
+                                </p>
+                            )}
+                        </div>
+
                         {/* No Telepon */}
                         <div>
                             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -147,7 +167,7 @@ export default function UsersEdit({ user }) {
                                 disabled={processing}
                                 className="px-6 py-2 bg-[#C5A059] text-[#0A192F] rounded-lg font-medium hover:bg-[#D4AF37] transition-colors disabled:opacity-50"
                             >
-                                {processing ? "Menyimpan..." : "Update Staf"}
+                                {processing ? "Menyimpan..." : "Update Akun"}
                             </button>
                         </div>
                     </form>

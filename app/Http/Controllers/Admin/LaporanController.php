@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Transaksi;
 use App\Models\Barang;
+use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class LaporanController extends Controller
@@ -141,12 +143,21 @@ class LaporanController extends Controller
         $validated = $request->validate([
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date|after_or_equal:start_date',
-            'status' => 'nullable|in:proses,sewa,selesai,batal',
+            'status' => 'nullable|in:pending,proses,sewa,selesai,batal',
+            'staff_id' => 'nullable|integer|exists:users,id',
+            'search' => 'nullable|string|max:100',
         ]);
 
         $startDate = $validated['start_date'] ?? null;
         $endDate = $validated['end_date'] ?? null;
-        $query = Transaksi::with('pelanggan');
+        $staffId = $validated['staff_id'] ?? null;
+        if ($staffId && ! User::whereKey($staffId)->where('role', 'staf')->exists()) {
+            throw ValidationException::withMessages([
+                'staff_id' => 'Pilih akun staf yang valid.',
+            ]);
+        }
+
+        $query = Transaksi::with(['pelanggan', 'user']);
 
         if ($startDate) {
             $query->whereDate('created_at', '>=', $startDate);
@@ -157,6 +168,18 @@ class LaporanController extends Controller
 
         if (!empty($validated['status'])) {
             $query->where('status', $validated['status']);
+        }
+
+        if ($staffId) {
+            $query->where('user_id', $staffId);
+        }
+
+        if (!empty($validated['search'])) {
+            $search = $validated['search'];
+            $query->where(function ($builder) use ($search) {
+                $builder->where('kode_transaksi', 'like', "%{$search}%")
+                    ->orWhereHas('pelanggan', fn ($customerQuery) => $customerQuery->where('nama', 'like', "%{$search}%"));
+            });
         }
 
         $transaksiRecords = $query->orderBy('created_at', 'desc')->get();
@@ -173,6 +196,7 @@ class LaporanController extends Controller
                 return [
                     'kode_transaksi' => $transaksi->kode_transaksi,
                     'pelanggan' => $transaksi->pelanggan?->nama ?? 'Walk-in',
+                    'staf' => $transaksi->user?->nama_lengkap ?? 'Tidak diketahui',
                     'tgl_sewa' => $transaksi->tgl_sewa->format('d/m/Y'),
                     'tgl_kembali' => $transaksi->tgl_kembali?->format('d/m/Y') ?? '-',
                     'total_harga' => (float) $transaksi->total_harga,
@@ -196,6 +220,10 @@ class LaporanController extends Controller
             'startDate' => $startDateLabel,
             'endDate' => $endDateLabel,
             'status' => $validated['status'] ?? null,
+            'staffFilter' => $staffId
+                ? User::whereKey($staffId)->value('nama_lengkap')
+                : null,
+            'searchFilter' => $validated['search'] ?? null,
             'printedAt' => $printedAt,
             'printedDate' => $printedDate,
             'documentNumber' => $documentNumber,
@@ -247,7 +275,11 @@ class LaporanController extends Controller
         $query = Barang::with('kategori')->withCount('detailTransaksis');
 
         if (!empty($validated['search'])) {
-            $query->where('nama_barang', 'LIKE', '%' . $validated['search'] . '%');
+            $search = $validated['search'];
+            $query->where(function ($builder) use ($search) {
+                $builder->where('nama_barang', 'like', "%{$search}%")
+                    ->orWhere('kode_barang', 'like', "%{$search}%");
+            });
         }
 
         if (!empty($validated['kategori'])) {

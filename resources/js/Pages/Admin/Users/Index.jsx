@@ -44,16 +44,16 @@ export default function UsersIndex({ users }) {
     };
 
     return (
-        <AdminLayout title="Manajemen Staf">
+        <AdminLayout title="Manajemen Pengguna">
             <div className="py-6">
                 {/* Header dengan Tombol Tambah */}
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8">
                     <div>
                         <h1 className="text-2xl font-bold text-gray-900">
-                            Manajemen Staf
+                            Manajemen Pengguna
                         </h1>
                         <p className="text-sm text-gray-600 mt-1">
-                            Kelola semua akun staf yang dapat mengakses sistem
+                            Kelola akun staf dan owner yang dapat mengakses sistem
                             Boesa Fashion
                         </p>
                     </div>
@@ -62,7 +62,7 @@ export default function UsersIndex({ users }) {
                         className="mt-4 sm:mt-0 inline-flex items-center px-5 py-2.5 bg-gradient-to-r from-[#C5A059] to-[#D4AF37] text-[#0A192F] rounded-lg font-medium hover:shadow-lg transition-all duration-300 transform hover:scale-105"
                     >
                         <PlusIcon className="w-5 h-5 mr-2" />
-                        Tambah Staf Baru
+                        Tambah Akun
                     </Link>
                 </div>
 
@@ -72,7 +72,7 @@ export default function UsersIndex({ users }) {
                         <MagnifyingGlassIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
                         <input
                             type="text"
-                            placeholder="Cari staf berdasarkan nama, username, atau email..."
+                            placeholder="Cari akun berdasarkan nama, username, atau email..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#C5A059] focus:border-transparent shadow-sm"
@@ -86,7 +86,7 @@ export default function UsersIndex({ users }) {
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-gray-500">
-                                    Total Staf
+                                    Total Akun
                                 </p>
                                 <p className="text-2xl font-bold text-gray-900">
                                     {users.total || 0}
@@ -101,7 +101,7 @@ export default function UsersIndex({ users }) {
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-gray-500">
-                                    Staf Aktif
+                                    Akun Aktif
                                 </p>
                                 <p className="text-2xl font-bold text-green-600">
                                     {
@@ -119,7 +119,7 @@ export default function UsersIndex({ users }) {
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm text-gray-500">
-                                    Staf Tidak Aktif
+                                    Akun Tidak Aktif
                                 </p>
                                 <p className="text-2xl font-bold text-red-600">
                                     {
@@ -135,7 +135,7 @@ export default function UsersIndex({ users }) {
                     </div>
                 </div>
 
-                {/* Tabel Staf */}
+                {/* Tabel Pengguna */}
                 <div className="bg-white shadow-xl rounded-xl border border-gray-200 overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="min-w-full divide-y divide-gray-200">
@@ -155,6 +155,9 @@ export default function UsersIndex({ users }) {
                                     </th>
                                     <th className="px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">
                                         No. Telepon
+                                    </th>
+                                    <th className="px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">
+                                        Peran
                                     </th>
                                     <th className="px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">
                                         Status
@@ -206,6 +209,15 @@ export default function UsersIndex({ users }) {
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                                                 {user.no_telepon || "-"}
+                                            </td>
+                                            <td className="px-6 py-4 whitespace-nowrap">
+                                                <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
+                                                    user.role === "owner"
+                                                        ? "bg-amber-100 text-amber-800 border border-amber-200"
+                                                        : "bg-blue-100 text-blue-800 border border-blue-200"
+                                                }`}>
+                                                    {user.role_name}
+                                                </span>
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap">
                                                 {user.is_active ? (
@@ -268,18 +280,18 @@ export default function UsersIndex({ users }) {
                                 ) : (
                                     <tr>
                                         <td
-                                            colSpan="7"
+                                            colSpan="8"
                                             className="px-6 py-12 text-center"
                                         >
                                             <div className="flex flex-col items-center justify-center text-gray-500">
                                                 <UserIcon className="w-12 h-12 text-gray-300 mb-3" />
                                                 <p className="text-lg font-medium">
-                                                    Tidak ada staf ditemukan
+                                                    Tidak ada akun ditemukan
                                                 </p>
                                                 <p className="text-sm text-gray-400 mt-1">
                                                     {searchTerm
                                                         ? "Coba dengan kata kunci lain"
-                                                        : "Belum ada staf yang ditambahkan"}
+                                                        : "Belum ada akun yang ditambahkan"}
                                                 </p>
                                                 {!searchTerm && (
                                                     <Link
@@ -287,7 +299,7 @@ export default function UsersIndex({ users }) {
                                                         className="mt-4 inline-flex items-center px-4 py-2 bg-[#C5A059] text-[#0A192F] rounded-lg font-medium hover:bg-[#D4AF37] transition-colors"
                                                     >
                                                         <PlusIcon className="w-4 h-4 mr-2" />
-                                                        Tambah Staf Pertama
+                                                        Tambah Akun Pertama
                                                     </Link>
                                                 )}
                                             </div>
@@ -337,7 +349,7 @@ export default function UsersIndex({ users }) {
                             </h4>
                             <p className="text-sm text-blue-700 mt-1">
                                 Hanya admin yang dapat menambah, mengedit, dan
-                                menghapus staf. Staf yang dinonaktifkan tidak
+                                menghapus akun staf/owner. Akun yang dinonaktifkan tidak
                                 dapat login ke sistem.
                             </p>
                         </div>

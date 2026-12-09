@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class Transaksi extends Model
@@ -66,6 +67,11 @@ class Transaksi extends Model
         return $this->hasMany(DetailTransaksi::class);
     }
 
+    public function aktivitasTransaksis()
+    {
+        return $this->hasMany(AktivitasTransaksi::class);
+    }
+
     // Relasi ke barang melalui detail
     public function barangs()
     {
@@ -97,6 +103,14 @@ class Transaksi extends Model
     {
         return $query->whereDate('tgl_harus_kembali', today())
             ->where('status', 'sewa');
+    }
+
+    public function scopePendapatanSelesaiDalamPeriode(Builder $query, string $startDate, string $endDate): Builder
+    {
+        return $query
+            ->where('status', 'selesai')
+            ->whereDate('created_at', '>=', $startDate)
+            ->whereDate('created_at', '<=', $endDate);
     }
 
     // Hitung denda otomatis

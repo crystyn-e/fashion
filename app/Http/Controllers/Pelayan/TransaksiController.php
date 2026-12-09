@@ -7,6 +7,7 @@ use App\Models\Barang;
 use App\Models\PelangganCustomer;
 use App\Models\Transaksi;
 use App\Models\DetailTransaksi;
+use App\Services\TransaksiActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -35,7 +36,7 @@ class TransaksiController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(Request $request, TransaksiActivityLogger $activityLogger)
     {
         $request->validate([
             'nama_pelanggan' => 'required|string|max:100',
@@ -86,6 +87,15 @@ class TransaksiController extends Controller
                 'status' => 'proses',
                 'status_deposit' => 'ditahan',
             ]);
+
+            $activityLogger->record(
+                $transaksi,
+                'transaksi_dibuat',
+                null,
+                $transaksi->status,
+                'Transaksi dibuat oleh staf.',
+                $barangs->count(),
+            );
 
             // 6. SIMPAN DETAIL TRANSAKSI
             foreach ($barangs as $barang) {
@@ -184,7 +194,7 @@ class TransaksiController extends Controller
         ]);
     }
 
-    public function ambilBarang($id)
+    public function ambilBarang($id, TransaksiActivityLogger $activityLogger)
     {
         $transaksi = Transaksi::findOrFail($id);
 
@@ -192,13 +202,23 @@ class TransaksiController extends Controller
             return back()->with('error', 'Hanya transaksi dengan status PROSES yang dapat diambil');
         }
 
-        $transaksi->update(['status' => 'sewa']);
+        DB::transaction(function () use ($transaksi, $activityLogger) {
+            $statusSebelum = $transaksi->status;
+            $transaksi->update(['status' => 'sewa']);
+            $activityLogger->record(
+                $transaksi,
+                'barang_diambil',
+                $statusSebelum,
+                $transaksi->status,
+                'Barang diambil oleh pelanggan.',
+            );
+        });
 
         return redirect()->route('pelayan.transaksi.show', $transaksi->id)
             ->with('success', 'Status berubah menjadi SEWA. Barang sudah diambil pelanggan.');
     }
 
-    public function batal($id)
+    public function batal($id, TransaksiActivityLogger $activityLogger)
     {
         $transaksi = Transaksi::findOrFail($id);
 
@@ -214,7 +234,15 @@ class TransaksiController extends Controller
                     ->update(['status' => 'tersedia']);
             }
 
+            $statusSebelum = $transaksi->status;
             $transaksi->update(['status' => 'batal']);
+            $activityLogger->record(
+                $transaksi,
+                'transaksi_dibatalkan',
+                $statusSebelum,
+                $transaksi->status,
+                'Transaksi dibatalkan oleh staf.',
+            );
 
             DB::commit();
 

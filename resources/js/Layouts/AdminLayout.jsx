@@ -49,7 +49,7 @@ export default function AdminLayout({ children, title }) {
 
     const navigation = [
         { name: "Dashboard", href: "/admin/dashboard", icon: HomeIcon },
-        { name: "Manajemen Staf", href: "/admin/users", icon: UsersIcon },
+        { name: "Manajemen Pengguna", href: "/admin/users", icon: UsersIcon },
         { name: "Manajemen Barang", href: "/admin/barang", icon: CubeIcon },
         { name: "Kategori", href: "/admin/kategori", icon: TagIcon },
         { name: "Pesan Masuk", href: "/admin/contacts", icon: EnvelopeIcon },

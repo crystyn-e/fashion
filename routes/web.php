@@ -14,6 +14,8 @@ use App\Http\Controllers\Pelayan\TransaksiController as PelayanTransaksiControll
 use App\Http\Controllers\Pelayan\PengembalianController as PelayanPengembalianController;
 use App\Http\Controllers\Pelayan\PelangganController as PelayanPelangganController;
 use App\Http\Controllers\Pelayan\BarangController as PelayanBarangController;
+use App\Http\Controllers\Owner\MonitoringController as OwnerMonitoringController;
+use App\Http\Controllers\Owner\LaporanController as OwnerLaporanController;
 use Inertia\Inertia;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\Admin\AdminContactController; // ← TAMBAHKAN INI
@@ -92,10 +94,19 @@ Route::middleware(['auth', 'role:staf'])->prefix('pelayan')->name('pelayan.')->g
     Route::get('/barang/{id}', [PelayanBarangController::class, 'show'])->name('barang.show');
 });
 
-// Laporan (perbaiki duplikasi)
-Route::get('/laporan', [AdminLaporanController::class, 'index'])->name('laporan.index');
-Route::get('/laporan/transaksi', [AdminLaporanController::class, 'transaksi'])->name('laporan.transaksi');
-Route::get('/laporan/barang', [AdminLaporanController::class, 'barang'])->name('laporan.barang');
+// =========== ROUTES OWNER (PEMANTAUAN READ-ONLY) ===========
+Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->group(function () {
+    Route::get('/dashboard', [OwnerMonitoringController::class, 'index'])->name('dashboard');
+    Route::get('/kinerja-staf', [OwnerMonitoringController::class, 'kinerjaStaf'])->name('kinerja-staf');
+    Route::get('/transaksi', [OwnerMonitoringController::class, 'transaksi'])->name('transaksi.index');
+    Route::get('/transaksi/{id}', [OwnerMonitoringController::class, 'showTransaksi'])->name('transaksi.show');
+    Route::get('/aktivitas', [OwnerMonitoringController::class, 'aktivitas'])->name('aktivitas.index');
+    Route::get('/laporan/transaksi/export-pdf', [AdminLaporanController::class, 'exportTransaksiPdf'])->name('laporan.transaksi.export-pdf');
+    Route::get('/laporan/pendapatan', [OwnerLaporanController::class, 'pendapatan'])->name('laporan.pendapatan');
+    Route::get('/laporan/pendapatan/export-pdf', [OwnerLaporanController::class, 'exportPendapatanPdf'])->name('laporan.pendapatan.export-pdf');
+    Route::get('/laporan/barang', [OwnerLaporanController::class, 'barang'])->name('laporan.barang');
+    Route::get('/laporan/barang/export-pdf', [AdminLaporanController::class, 'exportBarangPdf'])->name('laporan.barang.export-pdf');
+});
 
 // =========== ROUTE KONTAK (KIRIM PESAN DARI HALAMAN KONTAK) ===========
 Route::post('/contact/send', [ContactController::class, 'send'])->name('contact.send');

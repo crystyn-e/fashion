@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Transaksi;
 use App\Models\Barang;
 use App\Models\DetailTransaksi;
+use App\Services\TransaksiActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -150,7 +151,7 @@ class PengembalianController extends Controller
         ]);
     }
 
-    public function proses(Request $request, $id)
+    public function proses(Request $request, $id, TransaksiActivityLogger $activityLogger)
     {
         $request->validate([
             'detail_ids' => 'required|array',
@@ -162,6 +163,7 @@ class PengembalianController extends Controller
 
         try {
             $transaksi = Transaksi::findOrFail($id);
+            $statusSebelum = $transaksi->status;
             $tglKembali = now()->toDateString();
 
             // Hitung keterlambatan dengan fungsi helper
@@ -200,6 +202,15 @@ class PengembalianController extends Controller
                 ]);
             }
 
+            $activityLogger->record(
+                $transaksi,
+                'pengembalian_diproses',
+                $statusSebelum,
+                $transaksi->status,
+                'Staf memproses pengembalian barang.',
+                count($request->detail_ids),
+            );
+
             DB::commit();
 
             $message = 'Barang berhasil dikembalikan.';
@@ -215,12 +226,13 @@ class PengembalianController extends Controller
         }
     }
 
-    public function kembalikanSemua($id)
+    public function kembalikanSemua($id, TransaksiActivityLogger $activityLogger)
     {
         DB::beginTransaction();
 
         try {
             $transaksi = Transaksi::with('detailTransaksis')->findOrFail($id);
+            $statusSebelum = $transaksi->status;
             $tglKembali = now()->toDateString();
 
             // Hitung keterlambatan dengan fungsi helper
@@ -247,6 +259,15 @@ class PengembalianController extends Controller
                 'denda' => $denda,
                 'status_deposit' => 'dikembalikan',
             ]);
+
+            $activityLogger->record(
+                $transaksi,
+                'pengembalian_diproses',
+                $statusSebelum,
+                $transaksi->status,
+                'Staf memproses pengembalian seluruh barang.',
+                $transaksi->detailTransaksis->count(),
+            );
 
             DB::commit();
 

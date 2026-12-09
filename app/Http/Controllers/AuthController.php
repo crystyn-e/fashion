@@ -38,7 +38,11 @@ class AuthController extends Controller
                 return redirect()->intended('/admin/dashboard');
             } elseif ($user->role === 'staf') {
                 return redirect()->intended('/pelayan/dashboard');
+            } elseif ($user->role === 'owner') {
+                return redirect()->route('owner.dashboard');
             }
+
+            Auth::logout();
         }
 
         return back()->withErrors([

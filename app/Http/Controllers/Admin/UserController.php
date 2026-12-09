@@ -13,7 +13,7 @@ class UserController extends Controller
 {
     public function index()
     {
-        $users = User::where('role', 'staf')
+        $users = User::whereIn('role', ['staf', 'owner'])
             ->orderBy('nama_lengkap')
             ->paginate(10)
             ->through(fn($user) => [
@@ -23,6 +23,8 @@ class UserController extends Controller
                 'nama_lengkap' => $user->nama_lengkap,
                 'no_telepon' => $user->no_telepon,
                 'alamat' => $user->alamat,
+                'role' => $user->role,
+                'role_name' => $user->role_name,
                 'is_active' => $user->is_active,
                 'created_at' => $user->created_at?->format('d M Y'),
             ]);
@@ -46,6 +48,7 @@ class UserController extends Controller
             'nama_lengkap' => 'required|string|max:100',
             'no_telepon' => 'nullable|string|max:15',
             'alamat' => 'nullable|string',
+            'role' => 'required|in:staf,owner',
         ]);
 
         User::create([
@@ -55,20 +58,21 @@ class UserController extends Controller
             'nama_lengkap' => $request->nama_lengkap,
             'no_telepon' => $request->no_telepon,
             'alamat' => $request->alamat,
-            'role' => 'staf',
+            'role' => $request->role,
             'is_active' => true,
         ]);
 
+        $roleLabel = $request->role === 'owner' ? 'Owner' : 'staf';
+
         return redirect()->route('admin.users.index')
-            ->with('success', 'Akun staf berhasil ditambahkan');
+            ->with('success', "Akun {$roleLabel} berhasil ditambahkan");
     }
 
     public function edit(User $user)
     {
-        // Cegah edit admin
-        if ($user->role === 'admin') {
+        if (!$this->isManagedUser($user)) {
             return redirect()->route('admin.users.index')
-                ->with('error', 'Tidak dapat mengedit akun admin');
+                ->with('error', 'Akun ini tidak dapat dikelola dari halaman pengguna.');
         }
 
         return Inertia::render('Admin/Users/Edit', [
@@ -79,6 +83,7 @@ class UserController extends Controller
                 'nama_lengkap' => $user->nama_lengkap,
                 'no_telepon' => $user->no_telepon,
                 'alamat' => $user->alamat,
+                'role' => $user->role,
                 'is_active' => $user->is_active,
             ]
         ]);
@@ -86,10 +91,9 @@ class UserController extends Controller
 
     public function update(Request $request, User $user)
     {
-        // Cegah update admin
-        if ($user->role === 'admin') {
+        if (!$this->isManagedUser($user)) {
             return redirect()->route('admin.users.index')
-                ->with('error', 'Tidak dapat mengupdate akun admin');
+                ->with('error', 'Akun ini tidak dapat dikelola dari halaman pengguna.');
         }
 
         $request->validate([
@@ -98,6 +102,7 @@ class UserController extends Controller
             'nama_lengkap' => 'required|string|max:100',
             'no_telepon' => 'nullable|string|max:15',
             'alamat' => 'nullable|string',
+            'role' => 'required|in:staf,owner',
         ]);
 
         $user->update([
@@ -106,17 +111,17 @@ class UserController extends Controller
             'nama_lengkap' => $request->nama_lengkap,
             'no_telepon' => $request->no_telepon,
             'alamat' => $request->alamat,
+            'role' => $request->role,
         ]);
 
         return redirect()->route('admin.users.index')
-            ->with('success', 'Akun staf berhasil diupdate');
+            ->with('success', 'Akun berhasil diperbarui');
     }
 
     public function resetPassword(Request $request, User $user)
     {
-        // Cegah reset password admin
-        if ($user->role === 'admin') {
-            return back()->with('error', 'Tidak dapat mereset password admin');
+        if (!$this->isManagedUser($user)) {
+            return back()->with('error', 'Akun ini tidak dapat dikelola dari halaman pengguna.');
         }
 
         $request->validate([
@@ -128,7 +133,7 @@ class UserController extends Controller
         ]);
 
         return redirect()->route('admin.users.index')
-            ->with('success', 'Password staf berhasil direset');
+            ->with('success', 'Password akun berhasil direset');
     }
 
     public function toggleActive(User $user)
@@ -136,9 +141,8 @@ class UserController extends Controller
         // Cegah nonaktifkan diri sendiri
       
 
-        // Cegah nonaktifkan admin
-        if ($user->role === 'admin') {
-            return back()->with('error', 'Tidak dapat menonaktifkan akun admin');
+        if (!$this->isManagedUser($user)) {
+            return back()->with('error', 'Akun ini tidak dapat dikelola dari halaman pengguna.');
         }
 
         $user->update([
@@ -147,20 +151,27 @@ class UserController extends Controller
 
         $status = $user->is_active ? 'diaktifkan' : 'dinonaktifkan';
         return redirect()->route('admin.users.index')
-            ->with('success', "Akun staf berhasil {$status}");
+            ->with('success', "Akun {$user->role_name} berhasil {$status}");
     }
 
     public function destroy(User $user)
     {
-        // Cegah hapus admin
-        if ($user->role === 'admin') {
-            return back()->with('error', 'Tidak dapat menghapus akun admin');
+        if (!$this->isManagedUser($user)) {
+            return back()->with('error', 'Akun ini tidak dapat dikelola dari halaman pengguna.');
         }
 
-     
+        if ($user->transaksis()->exists()) {
+            return back()->with('error', 'Akun ini memiliki riwayat transaksi. Nonaktifkan akun agar riwayat tetap tercatat.');
+        }
+
         $user->delete();
 
         return redirect()->route('admin.users.index')
-            ->with('success', 'Akun staf berhasil dihapus');
+            ->with('success', 'Akun berhasil dihapus');
+    }
+
+    private function isManagedUser(User $user): bool
+    {
+        return in_array($user->role, ['staf', 'owner'], true);
     }
 }

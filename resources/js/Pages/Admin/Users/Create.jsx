@@ -6,6 +6,7 @@ export default function UsersCreate() {
     const { data, setData, post, processing, errors } = useForm({
         username: "",
         email: "",
+        role: "staf",
         password: "",
         password_confirmation: "",
         nama_lengkap: "",
@@ -19,7 +20,7 @@ export default function UsersCreate() {
     };
 
     return (
-        <AdminLayout title="Tambah Staf Baru">
+        <AdminLayout title="Tambah Akun">
             <div className="py-6">
                 {/* Back Button */}
                 <Link
@@ -27,13 +28,13 @@ export default function UsersCreate() {
                     className="inline-flex items-center text-sm text-gray-600 hover:text-[#C5A059] mb-6"
                 >
                     <ArrowLeftIcon className="w-4 h-4 mr-1" />
-                    Kembali ke Daftar Staf
+                    Kembali ke Daftar Pengguna
                 </Link>
 
                 {/* Form Card */}
                 <div className="bg-white shadow-lg rounded-xl border border-gray-200 p-6 max-w-2xl">
                     <h2 className="text-xl font-bold text-gray-900 mb-6">
-                        Form Tambah Staf
+                        Form Tambah Akun
                     </h2>
 
                     <form onSubmit={submit} className="space-y-6">
@@ -97,6 +98,25 @@ export default function UsersCreate() {
                             {errors.email && (
                                 <p className="mt-1 text-sm text-red-600">
                                     {errors.email}
+                                </p>
+                            )}
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                Peran <span className="text-red-500">*</span>
+                            </label>
+                            <select
+                                value={data.role}
+                                onChange={(e) => setData("role", e.target.value)}
+                                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C5A059] focus:border-transparent"
+                            >
+                                <option value="staf">Staf</option>
+                                <option value="owner">Owner</option>
+                            </select>
+                            {errors.role && (
+                                <p className="mt-1 text-sm text-red-600">
+                                    {errors.role}
                                 </p>
                             )}
                         </div>
@@ -197,7 +217,7 @@ export default function UsersCreate() {
                                 disabled={processing}
                                 className="px-6 py-2 bg-[#C5A059] text-[#0A192F] rounded-lg font-medium hover:bg-[#D4AF37] transition-colors disabled:opacity-50"
                             >
-                                {processing ? "Menyimpan..." : "Simpan Staf"}
+                                {processing ? "Menyimpan..." : "Simpan Akun"}
                             </button>
                         </div>
                     </form>

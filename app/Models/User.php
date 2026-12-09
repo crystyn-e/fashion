@@ -55,6 +55,11 @@ class User extends Authenticatable
         return $this->hasMany(Transaksi::class, 'user_id');
     }
 
+    public function aktivitasTransaksis()
+    {
+        return $this->hasMany(AktivitasTransaksi::class);
+    }
+
     /**
      * Scope a query to only include active users.
      */
@@ -87,6 +92,11 @@ class User extends Authenticatable
         return $this->role === 'staf';
     }
 
+    public function isOwner(): bool
+    {
+        return $this->role === 'owner';
+    }
+
     /**
      * Get the user's full name.
      */
@@ -100,7 +110,11 @@ class User extends Authenticatable
      */
     public function getRoleNameAttribute(): string
     {
-        return $this->role === 'admin' ? 'Administrator' : 'Staf';
+        return match ($this->role) {
+            'admin' => 'Administrator',
+            'owner' => 'Owner',
+            default => 'Staf',
+        };
     }
 
     /**

@@ -349,7 +349,7 @@ export default function Dashboard({ stats }) {
                     >
                         <UsersIcon className="mx-auto h-8 w-8 text-gray-400 group-hover:text-[#C5A059]" />
                         <span className="mt-2 block text-sm font-semibold text-gray-900 group-hover:text-[#C5A059]">
-                            Tambah Staf Baru
+                            Tambah Akun Baru
                         </span>
                     </Link>
 
