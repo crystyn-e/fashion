@@ -1,6 +1,6 @@
 import { Link } from "@inertiajs/react";
 import { useState, useEffect } from "react";
-import { Bars3Icon, XMarkIcon, UserIcon } from "@heroicons/react/24/outline";
+import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
 
 // Gunakan placeholder online
 const logoSrc = "/images/logo-boesafashion.jpg";
@@ -79,19 +79,6 @@ export default function PublicLayout({ children }) {
                             ))}
                         </div>
 
-                        {/* Tombol Masuk */}
-                        {/* <div className="hidden md:flex items-center space-x-3">
-                            <Link
-                                href="/login"
-                                className="px-6 py-2.5 bg-gradient-to-r from-[#C5A059] to-[#D4AF37] text-[#0A192F] rounded-lg font-medium text-sm shadow-md hover:shadow-xl transform hover:scale-105 transition-all duration-300"
-                            >
-                                <span className="flex items-center space-x-2">
-                                    <UserIcon className="w-4 h-4" />
-                                    <span>MASUK</span>
-                                </span>
-                            </Link>
-                        </div> */}
-
                         {/* Mobile Menu Button */}
                         <button
                             onClick={() => setIsMenuOpen(!isMenuOpen)}
@@ -120,15 +107,6 @@ export default function PublicLayout({ children }) {
                                     {item.name}
                                 </Link>
                             ))}
-                            <div className="pt-2 mt-2 border-t border-gray-200">
-                                <Link
-                                    href="/login"
-                                    className="block px-4 py-3 bg-gradient-to-r from-[#C5A059] to-[#D4AF37] text-[#0A192F] rounded-lg font-medium text-center"
-                                    onClick={() => setIsMenuOpen(false)}
-                                >
-                                    Masuk
-                                </Link>
-                            </div>
                         </div>
                     </div>
                 )}
